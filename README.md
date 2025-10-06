@@ -1,4 +1,4 @@
-# Safe-SWS
+# AudioIllusion
 
 Convert speech audio to safe sinewave speech with detection avoidance.
 
