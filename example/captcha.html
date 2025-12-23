@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audio CAPTCHA</title>
+  <style>
+    :root{
+      --bg1:#0f172a;
+      --bg2:#111827;
+      --glass: rgba(255,255,255,.08);
+      --glass-2: rgba(255,255,255,.12);
+      --stroke: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.65);
+
+      --primary:#60a5fa;
+      --primary-2:#3b82f6;
+      --accent:#34d399;
+      --danger:#fb7185;
+
+      --radius:18px;
+      --radius-sm:14px;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --shadow-soft: 0 10px 24px rgba(0,0,0,.25);
+
+      --focus: 0 0 0 4px rgba(96,165,250,.25);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(96,165,250,.22), transparent 60%),
+        radial-gradient(900px 600px at 90% 20%, rgba(52,211,153,.18), transparent 60%),
+        radial-gradient(900px 700px at 40% 90%, rgba(251,113,133,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      display:grid;
+      place-items:center;
+      padding: 28px 18px;
+    }
+
+    .container{
+      width: min(980px, 94vw);
+    }
+
+    .topbar{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap: 6px;
+    }
+    .title{
+      margin:0;
+      font-size: 26px;
+      letter-spacing: .4px;
+      line-height: 1.15;
+    }
+    .subtitle{
+      margin:0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.4;
+      max-width: 66ch;
+    }
+
+    .badge{
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--stroke);
+      box-shadow: 0 10px 26px rgba(0,0,0,.25);
+      color: rgba(255,255,255,.82);
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .dot{
+      width: 8px; height: 8px; border-radius: 99px;
+      background: var(--primary);
+      box-shadow: 0 0 0 4px rgba(96,165,250,.18);
+    }
+
+    .panel{
+      background: var(--glass);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .panel-inner{
+      padding: 18px;
+    }
+
+    .question{
+      display:grid;
+      grid-template-columns: 120px 1fr;
+      gap: 16px;
+      align-items:center;
+      padding: 16px;
+      border-radius: calc(var(--radius) - 6px);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow-soft);
+    }
+
+    @media (max-width: 640px){
+      .topbar{ flex-direction: column; align-items:flex-start; }
+      .question{ grid-template-columns: 1fr; }
+    }
+
+    .lead{
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .question h3{
+      margin:0 0 10px 0;
+      font-size: 18px;
+      line-height: 1.35;
+      color: rgba(255,255,255,.94);
+    }
+
+    .controls{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items:center;
+    }
+
+    .btn{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.9);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 650;
+      font-size: 13px;
+      cursor:pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease, opacity .12s ease;
+      user-select:none;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.12);
+      border-color: rgba(255,255,255,.20);
+      box-shadow: 0 10px 20px rgba(0,0,0,.20);
+    }
+    .btn:active{ transform: translateY(0px); box-shadow:none; }
+    .btn:focus-visible{ outline: none; box-shadow: var(--focus); }
+
+    .btn.primary{
+      border-color: rgba(96,165,250,.45);
+      background: linear-gradient(135deg, rgba(96,165,250,.95), rgba(59,130,246,.92));
+      color: white;
+    }
+    .btn.primary:hover{
+      border-color: rgba(96,165,250,.65);
+      background: linear-gradient(135deg, rgba(59,130,246,.98), rgba(37,99,235,.95));
+    }
+    .btn.ghost{
+      background: transparent;
+    }
+    .btn:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+      transform:none;
+      box-shadow:none;
+    }
+
+    .speaker{
+      width: 104px;
+      height: 104px;
+      border-radius: 20px;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      user-select:none;
+      border: 1px solid rgba(255,255,255,.18);
+      background:
+        radial-gradient(120px 80px at 30% 25%, rgba(255,255,255,.25), transparent 60%),
+        linear-gradient(135deg, rgba(96,165,250,.95), rgba(59,130,246,.80));
+      box-shadow: 0 14px 40px rgba(59,130,246,.25);
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+      color: white;
+    }
+    .speaker:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 18px 55px rgba(59,130,246,.34);
+      filter: saturate(1.05);
+    }
+    .speaker:active{ transform: translateY(0px); }
+    .speaker:focus-visible{ outline:none; box-shadow: var(--focus), 0 18px 55px rgba(59,130,246,.34); }
+    .speaker svg{ width: 52%; height: 52%; }
+
+    .divider{
+      height: 1px;
+      background: rgba(255,255,255,.10);
+      margin: 16px 0;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 700px){
+      .grid{ grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .option{
+      position:relative;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 10px 22px rgba(0,0,0,.22);
+      transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+      min-height: 190px;
+      display:grid;
+      gap: 12px;
+      align-content:start;
+    }
+    .option:hover{
+      transform: translateY(-2px);
+      border-color: rgba(96,165,250,.30);
+      box-shadow: 0 14px 30px rgba(0,0,0,.28);
+    }
+
+    .option .speaker{
+      width: 78px;
+      height: 78px;
+      border-radius: 16px;
+      margin: 4px auto 0;
+      box-shadow: 0 12px 34px rgba(59,130,246,.18);
+    }
+
+    .meta{
+      text-align:center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions{
+      display:flex;
+      gap: 10px;
+      justify-content:center;
+    }
+
+    .option.selected{
+      border-color: rgba(52,211,153,.65);
+      box-shadow: 0 0 0 2px rgba(52,211,153,.22), 0 14px 30px rgba(0,0,0,.28);
+    }
+    .option.selected::after{
+      content:"Selected";
+      position:absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing:.06em;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: rgba(0,0,0,.78);
+      background: rgba(52,211,153,.95);
+      border: 1px solid rgba(255,255,255,.35);
+    }
+
+    .footer{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      padding-top: 10px;
+    }
+    @media (max-width: 640px){
+      .footer{ flex-direction: column; align-items: stretch; }
+      .footer .controls{ justify-content: flex-end; }
+    }
+
+    .status{
+      font-size: 14px;
+      color: var(--muted);
+      display:flex;
+      align-items:center;
+      gap: 8px;
+    }
+    .status.ok{ color: rgba(52,211,153,.95); }
+    .status.err{ color: rgba(251,113,133,.95); }
+
+    .hint{
+      color: rgba(255,255,255,.55);
+      font-size: 12.5px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+    code.kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.86);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <h1 class="title">Audio CAPTCHA</h1>
+        <p class="subtitle">
+          Click the big speaker to play the original audio. Then select <b>ALL</b> options that are the <b>sine-wave speech</b> version of it.
+        </p>
+      </div>
+      <div class="badge" aria-label="Security tip">
+        <span class="dot" aria-hidden="true"></span>
+        Tip: you can replay and compare options
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-inner">
+        <div class="question">
+          <button id="playQuestion" class="speaker" aria-label="Play original audio" title="Play original audio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+              <path d="M15.5 8.5a5 5 0 010 7"></path>
+              <path d="M18.5 5.5a9 9 0 010 13"></path>
+            </svg>
+          </button>
+
+          <div>
+            <div class="lead">Question</div>
+            <h3>Listen to the original audio, then select which options are sine-wave speech version of it.</h3>
+            <div class="controls">
+              <button id="replayQuestion" class="btn ghost">Replay</button>
+              <button id="playAllOptions" class="btn">Play All Options</button>
+              <button id="newChallenge" class="btn">New challenge</button>
+            </div>
+            <div class="hint">
+              Shortcut idea (optional): use <code class="kbd">Tab</code> to focus buttons and <code class="kbd">Enter</code> to play.
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="grid" id="optionsGrid"><!-- options injected --></div>
+
+        <div class="footer">
+          <div id="status" class="status">Select one or more options</div>
+          <div class="controls">
+            <button id="submitBtn" class="btn primary" disabled>Submit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Original audio (played by big speaker) and options
+    const ORIGINAL_AUDIO = 'input_3.wav';
+    const CANDIDATE_AUDIOS = [
+      'input_3_sws.wav',
+      'input_1_sws_1.wav',
+      'input_3.wav'
+    ];
+    const CORRECT_INDICES = new Set([0]);
+
+    const state = {
+      shuffled: [],
+      selectedIndices: new Set(),
+      audios: { original: null, options: [] },
+      cooldown: false
+    };
+
+    function shuffle(array) {
+      const a = array.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function cooldown(ms = 700) {
+      state.cooldown = true;
+      setTimeout(() => (state.cooldown = false), ms);
+    }
+
+    function buildOption(index, src) {
+      const opt = document.createElement('div');
+      opt.className = 'option';
+      opt.dataset.index = index;
+      opt.innerHTML = `
+        <button class="speaker" aria-label="Play option" title="Play option">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path d="M15.5 8.5a5 5 0 010 7"></path>
+            <path d="M18.5 5.5a9 9 0 010 13"></path>
+          </svg>
+        </button>
+        <div class="meta">Option ${index + 1}</div>
+        <div class="actions">
+          <button class="btn ghost" data-action="play">Play</button>
+          <button class="btn" data-action="choose">Select</button>
+        </div>
+      `;
+
+      const a = new Audio(src);
+      a.preload = 'auto';
+      state.audios.options[index] = a;
+
+      const playBtn = opt.querySelector('[data-action="play"]');
+      const speakerBtn = opt.querySelector('.speaker');
+      const chooseBtn = opt.querySelector('[data-action="choose"]');
+
+      const play = () => {
+        if (state.cooldown) return; cooldown();
+        a.currentTime = 0; a.play();
+      };
+
+      playBtn.addEventListener('click', (e) => { e.stopPropagation(); play(); });
+      speakerBtn.addEventListener('click', (e) => { e.stopPropagation(); play(); });
+      chooseBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleOption(index); });
+
+      opt.addEventListener('click', () => toggleOption(index));
+      return opt;
+    }
+
+    function renderOptions(container, files) {
+      container.innerHTML = '';
+      state.audios.options = [];
+      files.forEach((src, i) => container.appendChild(buildOption(i, src)));
+    }
+
+    function setStatus(msg, kind = '') {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = `status ${kind}`;
+    }
+
+    function toggleOption(idx) {
+      const set = state.selectedIndices;
+      if (set.has(idx)) set.delete(idx); else set.add(idx);
+
+      document.querySelectorAll('.option').forEach(el => {
+        const i = Number(el.dataset.index);
+        el.classList.toggle('selected', set.has(i));
+        // Update button label
+        const btn = el.querySelector('[data-action="choose"]');
+        if (btn) btn.textContent = set.has(i) ? 'Selected' : 'Select';
+      });
+
+      const submit = document.getElementById('submitBtn');
+      submit.disabled = set.size === 0;
+
+      setStatus(
+        set.size ? `Selected ${Array.from(set).map(i => i + 1).join(', ')}` : 'Select one or more options'
+      );
+    }
+
+    function newChallenge() {
+      // Fixed original audio and options (you can shuffle here if you want)
+      const options = CANDIDATE_AUDIOS.slice();
+      state.shuffled = options;
+      state.selectedIndices = new Set();
+
+      const original = new Audio(ORIGINAL_AUDIO);
+      original.preload = 'auto';
+      state.audios.original = original;
+
+      renderOptions(document.getElementById('optionsGrid'), options);
+      document.getElementById('submitBtn').disabled = true;
+      setStatus('Select one or more options');
+    }
+
+    function init() {
+      const playOriginal = () => {
+        if (state.cooldown) return; cooldown();
+        if (!state.audios.original) return;
+        state.audios.original.currentTime = 0;
+        state.audios.original.play();
+      };
+
+      const playAllOptions = async () => {
+        if (state.cooldown) return; cooldown();
+        if (!state.audios.options || state.audios.options.length === 0) return;
+
+        for (let i = 0; i < state.audios.options.length; i++) {
+          const audio = state.audios.options[i];
+          if (!audio) continue;
+          audio.currentTime = 0;
+          audio.play();
+
+          await new Promise(resolve => {
+            const onEnded = () => {
+              audio.removeEventListener('ended', onEnded);
+              resolve();
+            };
+            audio.addEventListener('ended', onEnded);
+            setTimeout(resolve, 3000);
+          });
+
+          await new Promise(resolve => setTimeout(resolve, 420));
+        }
+      };
+
+      document.getElementById('playQuestion').addEventListener('click', playOriginal);
+      document.getElementById('replayQuestion').addEventListener('click', playOriginal);
+      document.getElementById('playAllOptions').addEventListener('click', playAllOptions);
+      document.getElementById('newChallenge').addEventListener('click', () => { newChallenge(); setTimeout(playOriginal, 160); });
+
+      document.getElementById('submitBtn').addEventListener('click', () => {
+        const sel = state.selectedIndices;
+        const equalSets = (a, b) => a.size === b.size && Array.from(a).every(i => b.has(i));
+        const ok = equalSets(sel, CORRECT_INDICES);
+
+        setStatus(ok ? 'Verification passed ✅' : 'Incorrect. Please try again ❌', ok ? 'ok' : 'err');
+
+        if (!ok) {
+          document.querySelectorAll('.option').forEach(el => {
+            const i = Number(el.dataset.index);
+            el.style.outline = CORRECT_INDICES.has(i) ? '2px solid rgba(52,211,153,.95)' : '';
+          });
+          setTimeout(() => {
+            document.querySelectorAll('.option').forEach(el => el.style.outline = '');
+          }, 700);
+        }
+      });
+
+      newChallenge();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
