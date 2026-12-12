@@ -1,0 +1,12 @@
+{
+  "challenge_id": "example-3-choose-2",
+  "seed": 20260725,
+  "reference": "input_1.wav",
+  "positives": [
+    "input_1-safe-sws.wav",
+    "example/input_1_sws_1.wav"
+  ],
+  "negatives": [
+    "example/input_3_sws.wav"
+  ]
+}

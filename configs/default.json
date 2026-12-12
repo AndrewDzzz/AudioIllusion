@@ -1,0 +1,9 @@
+{
+  "low_hz": 100.0,
+  "high_hz": 3000.0,
+  "component_order": 6,
+  "bandwidth_scale": 50.0,
+  "decimation_factor": 6,
+  "frame_length": 300,
+  "frame_advance": 0.3
+}

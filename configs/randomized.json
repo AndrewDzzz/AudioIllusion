@@ -1,0 +1,54 @@
+{
+  "sinewave": {
+    "low_hz": {
+      "distribution": "uniform",
+      "minimum": 75.0,
+      "maximum": 125.0
+    },
+    "high_hz": {
+      "distribution": "uniform",
+      "minimum": 2750.0,
+      "maximum": 3250.0
+    },
+    "component_order": {
+      "distribution": "choice",
+      "values": [5, 6, 7]
+    },
+    "bandwidth_scale": {
+      "distribution": "uniform",
+      "minimum": 40.0,
+      "maximum": 60.0
+    },
+    "decimation_factor": {
+      "distribution": "choice",
+      "values": [5, 6, 7]
+    },
+    "frame_length": {
+      "distribution": "integer_uniform",
+      "minimum": 270,
+      "maximum": 330
+    },
+    "frame_advance": {
+      "distribution": "uniform",
+      "minimum": 0.25,
+      "maximum": 0.35
+    }
+  },
+  "decoy": {
+    "low_hz": {
+      "distribution": "uniform",
+      "minimum": 70.0,
+      "maximum": 140.0
+    },
+    "high_hz": {
+      "distribution": "uniform",
+      "minimum": 3200.0,
+      "maximum": 4200.0
+    },
+    "snr_db": {
+      "distribution": "uniform",
+      "minimum": 32.0,
+      "maximum": 42.0
+    }
+  }
+}
