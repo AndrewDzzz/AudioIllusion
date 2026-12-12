@@ -7,11 +7,11 @@ repository-code: "https://github.com/AndrewDzzz/AudioIllusion"
 authors:
   - family-names: Ding
     given-names: Ziqi
-    affiliation: "UNSW Sydney"
+    affiliation: "University of New South Wales"
     email: "ziqi.ding1@unsw.edu.au"
   - family-names: Wan
     given-names: Yunfeng
-    affiliation: "UNSW Sydney"
+    affiliation: "University of New South Wales"
     email: "yunfeng.wan@unsw.edu.au"
   - family-names: Song
     given-names: Wei
@@ -27,15 +27,15 @@ authors:
     email: "gelei.deng@ntu.edu.sg"
   - family-names: Sun
     given-names: Nan
-    affiliation: "UNSW Canberra"
+    affiliation: "University of New South Wales"
     email: "nan.sun@adfa.edu.au"
   - family-names: Pan
     given-names: Shidong
-    affiliation: "New York University; Columbia University"
+    affiliation: "Columbia University"
     email: "shidong.pan@nyu.edu"
   - family-names: Li
     given-names: Yuekang
-    affiliation: "UNSW Sydney"
+    affiliation: "University of New South Wales"
     email: "yuekang.li@unsw.edu.au"
 preferred-citation:
   type: conference-paper
